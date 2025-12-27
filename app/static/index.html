@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcard Learning Platform - FSRS Powered</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.2em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 10px;
+        }
+
+        .header .fsrs-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .btn-reset {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reset:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 30px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 2px solid #e0e0e0;
+        }
+
+        .card-type {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .card-type.code {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .card-type.theory {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .card-content {
+            font-size: 1.2em;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-again {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+        }
+
+        .btn-hard {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+            color: white;
+        }
+
+        .btn-good {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-easy {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .rating-labels {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 5px;
+            font-size: 0.75em;
+            color: #666;
+            text-align: center;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-loading {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-complete {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .fsrs-info {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .fsrs-info strong {
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .card-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Flashcard Learning Platform</h1>
+            <p>Powered by FSRS Algorithm for Optimal Retention</p>
+            <div class="fsrs-badge">✨ FSRS v6 - Scientific Spaced Repetition</div>
+            <button class="btn-reset" onclick="resetProgress()">🔄 Reset Progress</button>
+        </div>
+
+        <div class="fsrs-info">
+            <strong>How to rate:</strong> 
+            <strong style="color: #eb3349;">Again</strong> = Forgot it | 
+            <strong style="color: #ff6b6b;">Hard</strong> = Struggled | 
+            <strong style="color: #4facfe;">Good</strong> = Recalled well | 
+            <strong style="color: #11998e;">Easy</strong> = Very easy
+        </div>
+
+        <div id="status-message" class="status-message"></div>
+
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-total">0</div>
+                <div class="stat-label">Total Cards</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-mastered">0</div>
+                <div class="stat-label">Mastered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-progress">0%</div>
+                <div class="stat-label">Progress</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill" style="width: 0%;">0%</div>
+        </div>
+
+        <div id="card-container">
+            <div class="loading">Loading next card...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/cards';
+        
+        let currentCard = null;
+
+        // Load progress on page load
+        async function loadProgress() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/progress`);
+                if (!response.ok) {
+                    throw new Error('Failed to load progress');
+                }
+                const data = await response.json();
+                
+                console.log('Progress data:', data);
+                
+                // Update stats
+                document.getElementById('stat-total').textContent = data.total_cards;
+                document.getElementById('stat-mastered').textContent = data.mastered_cards;
+                document.getElementById('stat-progress').textContent = `${data.completion_percentage.toFixed(1)}%`;
+                document.getElementById('stats').style.display = 'grid';
+                
+                // Update progress bar
+                const progressFill = document.getElementById('progress-fill');
+                const percentage = Math.max(0, Math.min(100, data.completion_percentage));
+                progressFill.style.width = `${percentage}%`;
+                progressFill.textContent = `${percentage.toFixed(1)}%`;
+                
+            } catch (error) {
+                console.error('Error loading progress:', error);
+            }
+        }
+
+        // Load next card
+        async function loadNextCard() {
+            try {
+                const container = document.getElementById('card-container');
+                container.innerHTML = '<div class="loading">Loading next card...</div>';
+                
+                const response = await fetch(`${API_BASE_URL}/next`);
+                
+                if (!response.ok) {
+                    if (response.status === 200) {
+                        // All cards mastered
+                        const data = await response.json();
+                        container.innerHTML = `
+                            <div class="status-message status-complete">
+                                🎉 ${data.detail || 'All cards mastered! Training complete!'}
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    // No cards due
+                    if (response.status === 404) {
+                        const data = await response.json();
+                        container.innerHTML = `
+                            <div class="status-message status-loading">
+                                ⏰ ${data.detail || 'No cards due yet. Check back later!'}
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    throw new Error('Failed to load card');
+                }
+                
+                const card = await response.json();
+                currentCard = card;
+                
+                renderCard(card);
+            } catch (error) {
+                console.error('Error loading card:', error);
+                const container = document.getElementById('card-container');
+                container.innerHTML = `
+                    <div class="status-message status-error">
+                        Error loading card: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Render card with FSRS 4-button interface
+        function renderCard(card) {
+            const container = document.getElementById('card-container');
+            container.innerHTML = `
+                <div class="card">
+                    <div>
+                        <span class="card-type ${card.type}">${card.type}</span>
+                        <div class="card-content">${escapeHtml(card.content)}</div>
+                    </div>
+                    <div>
+                        <div class="card-actions">
+                            <button class="btn btn-again" onclick="submitAnswer(1)">
+                                ❌<br>Again
+                            </button>
+                            <button class="btn btn-hard" onclick="submitAnswer(2)">
+                                😓<br>Hard
+                            </button>
+                            <button class="btn btn-good" onclick="submitAnswer(3)">
+                                ✅<br>Good
+                            </button>
+                            <button class="btn btn-easy" onclick="submitAnswer(4)">
+                                🚀<br>Easy
+                            </button>
+                        </div>
+                        <div class="rating-labels">
+                            <div>Forgot</div>
+                            <div>Struggled</div>
+                            <div>Recalled</div>
+                            <div>Very Easy</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Submit answer with FSRS rating (1-4)
+        async function submitAnswer(rating) {
+            if (!currentCard) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/${currentCard.id}/answer`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ rating }),
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to submit answer');
+                }
+                
+                const result = await response.json();
+                
+                // Show feedback based on rating and FSRS response
+                const ratingNames = ['', 'Again', 'Hard', 'Good', 'Easy'];
+                const ratingEmojis = ['', '❌', '😓', '✅', '🚀'];
+                
+                const intervalText = result.interval_days < 1 
+                    ? `${(result.interval_days * 24).toFixed(1)} hours`
+                    : `${result.interval_days.toFixed(1)} days`;
+                
+                const message = `${ratingEmojis[rating]} ${ratingNames[rating]} • Next review: ${intervalText} • ${result.consecutive_good}/3 to mastery`;
+                
+                showStatus(message, 'loading');
+                
+                // Reload progress and next card
+                await loadProgress();
+                setTimeout(() => {
+                    loadNextCard();
+                    hideStatus();
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error submitting answer:', error);
+                showStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Show status message
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('status-message');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+        }
+
+        // Hide status message
+        function hideStatus() {
+            document.getElementById('status-message').style.display = 'none';
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Reset progress
+        async function resetProgress() {
+            if (!confirm('Are you sure you want to reset all progress? This will delete all your answers and start over.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/reset`, {
+                    method: 'POST',
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to reset progress');
+                }
+                
+                const result = await response.json();
+                
+                showStatus(`✅ ${result.message}`, 'complete');
+                
+                // Reload the page after a short delay
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+                
+            } catch (error) {
+                console.error('Error resetting progress:', error);
+                showStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            loadProgress();
+            loadNextCard();
+        });
+    </script>
+</body>
+</html>
